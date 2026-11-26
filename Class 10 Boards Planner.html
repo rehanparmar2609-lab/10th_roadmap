@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Class 10 Boards Planner</title>
+<style>
+:root{--bg:#fafaf7;--card:#fff;--tx:#1d2330;--mu:#667085;--bd:#e4e4de;--ac:#3b5bdb;--ok:#2f9e44;--m:#e8590c;--s:#2f9e44;--h:#7048e8;--l:#0c8599;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15171c;--card:#1f232b;--tx:#e8eaf0;--mu:#9aa3b2;--bd:#2f3541;--ac:#748ffc}}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:760px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:4px 0}h2{font-size:17px;margin:22px 0 8px}
+.mu{color:var(--mu);font-size:13px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px 14px;margin:10px 0}
+.bar{height:10px;background:var(--bd);border-radius:6px;overflow:hidden;margin:8px 0}
+.bar i{display:block;height:100%;width:0;background:var(--ok);transition:width .3s}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.links a{padding:7px 12px;border-radius:20px;color:#fff;text-decoration:none;font-size:13px;font-weight:600}
+details{background:var(--card);border:1px solid var(--bd);border-radius:12px;margin:8px 0}
+summary{padding:11px 14px;cursor:pointer;font-weight:600;display:flex;justify-content:space-between;gap:8px}
+.day{border-top:1px solid var(--bd);padding:10px 14px}
+.day.today{background:color-mix(in srgb,var(--ac) 10%,transparent)}
+.dh{font-weight:600;font-size:14px;margin-bottom:4px}
+label{display:flex;gap:9px;align-items:flex-start;padding:3px 0;font-size:14px}
+label input{margin-top:4px;width:17px;height:17px;flex:none}
+label.done span{text-decoration:line-through;color:var(--mu)}
+.t{font-size:11px;font-weight:700;padding:1px 7px;border-radius:9px;color:#fff;flex:none;margin-top:2px}
+ul{padding-left:20px;margin:6px 0}li{margin:3px 0}
+button{font:inherit;font-size:13px;padding:6px 12px;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:8px;cursor:pointer}
+</style></head><body><main>
+<h1>📚 Class 10 Boards Planner</h1>
+<div class="mu">Dec 1, 2026 → board exams (mid-Feb 2027; check the official datesheet). Tick tasks as you go. Progress is saved on this device.</div>
+<div class="card"><b id="pct">0%</b> complete <span class="mu" id="cnt"></span><div class="bar"><i id="fill"></i></div>
+<div class="links">
+<a style="background:#2f9e44" href="https://youtube.com/playlist?list=PLxBrTGIVCrU6ubed6HFyvOx-E4gjwPkww" target="_blank" rel="noopener">▶ Science playlist</a>
+<a style="background:#e8590c" href="https://youtube.com/playlist?list=PLzGuhxeECiWA1KTdOlaRqPExcr3ccD3Ep" target="_blank" rel="noopener">▶ Maths playlist</a>
+<a style="background:#7048e8" href="https://youtu.be/--9xF8A6jNE" target="_blank" rel="noopener">▶ SST video</a></div>
+<button id="reset">Reset progress</button></div>
+
+<h2>How each chapter works (the method)</h2>
+<div class="card"><ul>
+<li><b>Day 1 – Learn:</b> watch the one-shot video at 1x, pausing to write a <b>1-page note</b> (formulas, definitions, diagrams, reactions).</li>
+<li><b>Day 2 – Apply:</b> solve every NCERT example and exercise.</li>
+<li><b>Day 3 – Test:</b> 10–15 PYQs/sample questions, then log mistakes in a "mistake notebook".</li></ul>
+<span class="mu">Videos are numbered by playlist order. Maths playlist has 14 videos and Science 13, so I've assumed one video per chapter in NCERT order — if a title differs, just follow the playlist order and rename in your head.</span></div>
+
+<h2>Daily time budget</h2>
+<div class="card"><ul><li>Maths 1.5–2 h · Science 1.5 h · SST 1 h · Languages 45 min</li><li>Phone away, 50 min study + 10 min break. Sleep 7+ hours.</li></ul></div>
+
+<div id="plan"></div>
+</main>
+<script>
+const SCI=["Chemical Reactions & Equations","Acids, Bases & Salts","Metals & Non-metals","Carbon & its Compounds","Life Processes","Control & Coordination","How do Organisms Reproduce","Heredity","Light: Reflection & Refraction","Human Eye & Colourful World","Electricity","Magnetic Effects of Current","Our Environment"];
+const MTH=["Real Numbers","Polynomials","Pair of Linear Equations","Quadratic Equations","Arithmetic Progressions","Triangles","Coordinate Geometry","Intro to Trigonometry","Applications of Trigonometry","Circles","Areas Related to Circles","Surface Areas & Volumes","Statistics","Probability"];
+const SST=["History: Rise of Nationalism in Europe","History: Nationalism in India","History: Making of a Global World","History: Age of Industrialisation","History: Print Culture","Geo: Resources & Development","Geo: Forest & Wildlife","Geo: Water Resources","Geo: Agriculture","Geo: Minerals & Energy","Geo: Manufacturing Industries","Geo: Lifelines of National Economy","Civics: Power Sharing","Civics: Federalism","Civics: Gender, Religion & Caste","Civics: Political Parties","Civics: Outcomes of Democracy","Eco: Development","Eco: Sectors of Indian Economy","Eco: Money & Credit","Eco: Globalisation","Eco: Consumer Rights"];
+const LANG=["Grammar: tenses, reported speech, gap-fill, editing","Writing formats: letter, article, notice, story","Literature: 2 chapters + answer writing"];
+const COL={M:"var(--m)",S:"var(--s)",H:"var(--h)",L:"var(--l)",R:"var(--ac)"};
+const NAME={M:"Maths",S:"Science",H:"SST",L:"Lang",R:"Revise"};
+const start=new Date(2026,11,1),days=[];
+const add=(d,t)=>d.t.push(t);
+function mk(i,ph){const dt=new Date(start);dt.setDate(start.getDate()+i);return{i,ph,dt,t:[]}}
+const step=["Watch video + make 1-page notes","Solve all NCERT examples & exercise","10–15 PYQs/sample Qs + log mistakes"];
+// Phase 1: 42 days
+for(let i=0;i<42;i++){const d=mk(i,1);
+ const mc=Math.floor(i/3),k=i%3;
+ add(d,["M",`${MTH[mc]} — ${k==0?"Maths video #"+(mc+1)+": ":""}${step[k]}`]);
+ if(i<39){const sc=Math.floor(i/3);add(d,["S",`${SCI[sc]} — ${k==0?"Science video #"+(sc+1)+": ":""}${step[k]}`])}
+ else add(d,["S","Buffer: redo weakest Science chapter, practise diagrams & equations"]);
+ const sj=Math.floor(i*22/42),pj=i?Math.floor((i-1)*22/42):-1;
+ add(d,["H",sj!=pj?`${SST[sj]} — read NCERT, watch matching part of SST video, make notes`:`${SST[sj]} — NCERT questions + map/timeline practice`]);
+ add(d,["L",LANG[i%3]+" (45 min)"]);
+ if(d.dt.getDay()==0)add(d,["R","Sunday review: re-read this week's notes + redo 10 notebook mistakes"]);
+ days.push(d)}
+// Phase 2: 25 days
+const ps=["Maths","Science","SST"];
+for(let j=0;j<25;j++){const i=42+j,d=mk(i,2);
+ add(d,["R",`Full timed ${ps[j%3]} paper (3 hrs, exam conditions) + analyse every mistake`]);
+ add(d,["R",`Quick revise from own notes: Maths – ${MTH[j%14]}; Science – ${SCI[j%13]}`]);
+ add(d,["H",`Revise SST: ${SST[(j*2)%22]} and ${SST[(j*2+1)%22]} + 1 map`]);
+ if(j%4==3)add(d,["L","Timed English/2nd language paper or writing practice"]);
+ add(d,["R","Review mistake notebook (20 min)"]);days.push(d)}
+// Phase 3: 11 days
+for(let j=0;j<11;j++){const i=67+j,d=mk(i,3);
+ add(d,["R",j%2==0?"One full sample paper (alternate subjects) + quick check":"Formula sheet (Maths + Physics), reactions & diagrams (Science)"]);
+ add(d,["H","SST maps, dates, key terms, Eco/Civics definitions"]);
+ add(d,["R","Mistake notebook + short notes only — nothing new"]);
+ add(d,["L","Language: writing formats & grammar quick-revise"]);
+ if(j>=9)add(d,["R","Sleep early, pack admit card & stationery"]);days.push(d)}
+
+const PH={1:"Phase 1 · Learn the whole syllabus (Dec 1 – Jan 11)",2:"Phase 2 · Revise + full papers (Jan 12 – Feb 5)",3:"Phase 3 · Final stretch (Feb 6 – Feb 16)"};
+let st={};try{st=JSON.parse(localStorage.getItem("c10plan")||"{}")}catch(e){}
+const save=()=>{try{localStorage.setItem("c10plan",JSON.stringify(st))}catch(e){}};
+const root=document.getElementById("plan");
+const todayKey=new Date().toDateString();
+const fmt=d=>d.toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"short"});
+let total=0;days.forEach(d=>total+=d.t.length);
+function prog(){let n=0;for(const k in st)if(st[k])n++;const p=Math.round(100*n/total);
+ document.getElementById("pct").textContent=p+"%";document.getElementById("cnt").textContent=`(${n}/${total} tasks)`;
+ document.getElementById("fill").style.width=p+"%";
+ document.querySelectorAll("summary .wc").forEach(s=>{const ids=s.dataset.ids.split(",");s.textContent=ids.filter(x=>st[x]).length+"/"+ids.length})}
+let lastPh=0;
+for(let w=0;w<days.length;w+=7){const wk=days.slice(w,w+7);
+ if(wk[0].ph!=lastPh){lastPh=wk[0].ph;const h=document.createElement("h2");h.textContent=PH[lastPh];root.appendChild(h)}
+ const det=document.createElement("details");
+ const ids=[];wk.forEach(d=>d.t.forEach((_,k)=>ids.push("d"+d.i+"-"+k)));
+ const hasToday=wk.some(d=>d.dt.toDateString()==todayKey);
+ const sm=document.createElement("summary");
+ sm.innerHTML=`<span>Week ${w/7+1} · ${fmt(wk[0].dt)} – ${fmt(wk[wk.length-1].dt)}</span><span class="mu wc" data-ids="${ids.join(",")}"></span>`;
+ det.appendChild(sm);if(hasToday||w==0&&new Date()<start)det.open=true;
+ wk.forEach(d=>{const el=document.createElement("div");el.className="day"+(d.dt.toDateString()==todayKey?" today":"");
+  el.innerHTML=`<div class="dh">Day ${d.i+1} · ${fmt(d.dt)}${d.dt.toDateString()==todayKey?" · Today":""}</div>`;
+  d.t.forEach((t,k)=>{const id="d"+d.i+"-"+k;const lb=document.createElement("label");
+   lb.className=st[id]?"done":"";
+   const cb=document.createElement("input");cb.type="checkbox";cb.checked=!!st[id];
+   cb.onchange=()=>{st[id]=cb.checked;lb.className=cb.checked?"done":"";save();prog()};
+   const tg=document.createElement("b");tg.className="t";tg.style.background=COL[t[0]];tg.textContent=NAME[t[0]];
+   const sp=document.createElement("span");sp.textContent=t[1];
+   lb.append(cb,tg,sp);el.appendChild(lb)});
+  det.appendChild(el)});
+ root.appendChild(det)}
+document.getElementById("reset").onclick=()=>{if(confirm("Clear all progress?")){st={};save();location.reload()}};
+prog();
+</script></body></html>
